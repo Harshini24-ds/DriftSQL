@@ -30,6 +30,7 @@ from src.eeva.evidence_state import (
     ObligationState,
 )
 from src.query_intelligence.models import QueryFilter
+from src.query_intelligence.filter_types import ORDERED_OPERATORS, compatible_filter
 from src.query_intelligence.obligations import EvidenceObligation
 
 
@@ -321,7 +322,7 @@ def _supports_filters(
         return False
 
     for query_filter in relevant_filters:
-        if query_filter.operator != "=":
+        if query_filter.operator not in {"=", "!="}:
             return False
 
         supported = any(
@@ -570,6 +571,23 @@ def validate_obligations(
                 state = EvidenceState.INVALID
 
             elif assessment is None:
+                state = EvidenceState.INVALID
+
+            elif (
+                obligation.evidence_type == EvidenceType.SCHEMA
+                and any(
+                    query_filter.field == obligation.target
+                    and query_filter.operator in ORDERED_OPERATORS
+                    and not any(
+                        isinstance(item.value, dict)
+                        and item.value.get('kind') == 'column'
+                        and compatible_filter(item.value.get('data_type'),
+                                              query_filter.operator, query_filter.value)
+                        for item in approved
+                    )
+                    for query_filter in filters
+                )
+            ):
                 state = EvidenceState.INVALID
 
             elif (

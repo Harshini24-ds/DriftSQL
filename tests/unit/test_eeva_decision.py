@@ -799,3 +799,20 @@ def test_restricted_optional_evidence_is_excluded_without_rejecting():
         item.evidence_id != optional_item.evidence_id
         for item in bundle.evidence_snapshot().evidence_items
     )
+
+
+def test_invalid_optional_provenance_remains_a_hard_failure():
+    """Master Blueprint 37.C applies INVALID before the coverage-based gate."""
+    analysis, snapshot, context = make_case(optional=True)
+    snapshot = snapshot.model_copy(update={
+        "evidence_items": tuple(
+            item.model_copy(update={"content_hash": "0" * 64})
+            if item.key == "test.notes" else item
+            for item in snapshot.evidence_items
+        ),
+    })
+    result = evaluate_case(analysis, snapshot, context)
+    assert result.coverage.mandatory_coverage == 1.0
+    assert result.decision == Decision.REJECT
+    assert "OPTIONAL-001" in result.hard_failures
+    assert result.validated_evidence_bundle is None

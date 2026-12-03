@@ -637,3 +637,109 @@ def test_unsupported_query_is_rejected_before_retrieval():
     assert adapter.retrieval_calls == 0
     assert adapter.schema_calls == 0
     assert adapter.permission_calls == 0
+
+
+@pytest.mark.parametrize("question", [
+    "How many delivered orders belong to customer abc?",
+    "Count orders from Sao Paulo",
+    "Count orders from S\u00e3o Paulo",
+    "Count orders from \u6771\u4eac",
+    "Count orders for customer a",
+    "How many orders per customer in SP?",
+    "Count distinct orders",
+    "How many completed orders are recorded?",
+    "How many orders shipped to SP?",
+    "Count orders customers",
+    "What is the average order-item price for account abc?",
+])
+def test_unparsed_question_content_never_freezes_a_bundle(question, current_repository):
+    session, _, _ = start_flow(question, current_repository)
+    assert session.analysis.intent.unresolved_terms
+    assert session.decision == Decision.CLARIFY
+    assert session.awaiting_user_input
+    assert session.result.validated_evidence_bundle is None
+    assert ReasonCode.EVIDENCE_AMBIGUOUS in session.result.reason_codes
+
+
+def test_source_refresh_does_not_resolve_an_unparsed_location(current_repository, monkeypatch):
+    with monkeypatch.context() as patch:
+        patch.setattr(engine, "build_metadata_evidence", lambda *args, **kwargs: ())
+        session, _, adapter = start_flow(
+            "What is the average order-item price from Sao Paulo?", current_repository,
+        )
+    assert session.decision == Decision.CLARIFY
+    assert session.pending_plan.actions[0].type == RecoveryActionType.RETRIEVE_METADATA
+    refreshed = refresh_pending_source(session, adapter, current_repository)
+    assert refreshed.result.coverage.mandatory_coverage == 1.0
+    assert refreshed.completed_cycles == 1
+    assert refreshed.analysis.intent.unresolved_terms
+    assert refreshed.decision == Decision.CLARIFY
+    assert refreshed.awaiting_user_input
+    assert refreshed.result.validated_evidence_bundle is None
+
+
+def test_unparsed_question_does_not_turn_permission_denial_into_clarification(current_repository):
+    session, _, _ = start_flow(
+        "Count orders from Sao Paulo", current_repository,
+        adapter=CatalogAdapter(denied_targets=("olist_raw.orders",)),
+    )
+    assert session.decision == Decision.REJECT
+    assert ReasonCode.PERMISSION_DENIED in session.result.reason_codes
+    assert session.result.validated_evidence_bundle is None
+
+
+def _hybrid_numeric_session(repository, denied_targets=()):
+    """Fixture model proposal; retrieval, trust checks and EEVA are real."""
+    import json
+    from types import SimpleNamespace
+    from src.query_intelligence.hybrid import interpret_query
+    proposal = dict(operation='aggregate', entities=['olist_raw.order_items'],
+                    measures=['olist_raw.order_items.price'], aggregation='avg', dimensions=[],
+                    filters=[dict(field='olist_raw.order_items.price', operator='>', value=100,
+                                  source_text='price above 100')],
+                    temporal_conditions=[], unresolved_terms=[])
+    model = SimpleNamespace(model='fixture', complete=lambda *args: (json.dumps(proposal), 'fixture'))
+    request = QueryRequest(request_id='month3-flow-request', database_id='olist_primary',
+                           access_context=AccessContext(principal_id='flow-user', database_role=ROLE),
+                           question='What is the average order-item price above 100?', submitted_at=AS_OF)
+    result = interpret_query(request, model=model)
+    assert result.method == 'model'
+    analysis = analyze_query_intent(result.intent, access_context=request.access_context)
+    adapter = CatalogAdapter(denied_targets=denied_targets)
+    _, snapshot, context = retrieve_snapshot(analysis, adapter, repository)
+    return start_clarification(analysis, snapshot, context, timeout_seconds=3.0)
+
+
+def test_hybrid_range_filter_uses_real_eeva_without_literal_value_samples(current_repository):
+    session = _hybrid_numeric_session(current_repository)
+    assert session.decision == Decision.GENERATE
+    assert session.result.coverage.mandatory_coverage == 1.0
+    assert session.result.validated_evidence_bundle is not None
+    assert session.analysis.intent.filters[0].value == 100
+    assert not any(item.evidence_type == EvidenceType.VALUE
+                   for item in session.analysis.required_evidence_obligations)
+
+
+def test_hybrid_model_interpretation_cannot_bypass_denied_price_column(current_repository):
+    session = _hybrid_numeric_session(current_repository, ('olist_raw.order_items.price',))
+    assert session.decision == Decision.REJECT
+    assert ReasonCode.PERMISSION_DENIED in session.result.reason_codes
+    assert session.result.validated_evidence_bundle is None
+
+
+def test_hybrid_filter_still_requires_approved_field_metadata(current_repository, monkeypatch):
+    monkeypatch.setattr(engine, 'build_metadata_evidence', lambda *args, **kwargs: ())
+    session = _hybrid_numeric_session(current_repository)
+    assert session.decision == Decision.CLARIFY
+    assert session.result.validated_evidence_bundle is None
+
+
+def test_unbound_question_clarifies_before_empty_eeva_input(current_repository, monkeypatch, capsys):
+    from scripts import month3_demo
+    def fail(*args, **kwargs):
+        raise AssertionError('Unbound intent must stop before retrieval')
+    monkeypatch.setattr(month3_demo, 'retrieve_snapshot', fail)
+    month3_demo.run_case('What is the total revenue?', 'current', current_repository)
+    output = capsys.readouterr().out
+    assert 'CLARIFY (at QIM_INTERPRETATION)' in output
+    assert 'Final decision: CLARIFY' in output

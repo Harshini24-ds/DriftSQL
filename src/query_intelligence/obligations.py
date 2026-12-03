@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from src.contracts.evidence import EvidenceType
 from src.evidence.schema import load_schema_snapshot
 from src.query_intelligence.models import QueryIntent
+from src.query_intelligence.filter_types import ORDERED_OPERATORS
 
 
 class EvidenceObligation(BaseModel):
@@ -188,12 +189,19 @@ def build_required_evidence_obligations(
             "Confirm the active role may read the filter field.",
             constraint_type="role_allows_column_read",
         )
-        add(
-            EvidenceType.VALUE,
-            field,
-            f"Confirm filter value {query_filter.value!r} is valid for this field.",
-            constraint_type="filter_value_exists",
-        )
+        if query_filter.operator in ORDERED_OPERATORS:
+            # A comparison boundary need not occur in the data. Its field type
+            # and meaning must be established by current schema and metadata.
+            add(EvidenceType.METADATA, field,
+                "Confirm the comparison field meaning, units or date semantics.",
+                constraint_type="field_description")
+        else:
+            add(
+                EvidenceType.VALUE,
+                field,
+                f"Confirm filter value {query_filter.value!r} is valid for this field.",
+                constraint_type="filter_value_exists",
+            )
 
     # Multiple entities require verified join-path evidence.
     snapshot = load_schema_snapshot() if len(intent.entities) > 1 else None

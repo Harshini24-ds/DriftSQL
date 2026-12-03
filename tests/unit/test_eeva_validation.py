@@ -173,6 +173,24 @@ def test_current_authorized_evidence_passes():
     assert result.recovery_actions == ()
 
 
+@pytest.mark.parametrize('data_type,value,expected', [
+    ('numeric', 100, EvidenceState.PASS),
+    ('numeric', '100', EvidenceState.INVALID),
+    ('text', 100, EvidenceState.INVALID),
+    ('timestamp without time zone', '2026-11-01', EvidenceState.PASS),
+    ('timestamp without time zone', 'not-a-date', EvidenceState.INVALID),
+    ('numeric', True, EvidenceState.INVALID),
+    ('numeric(14,2)', 100, EvidenceState.PASS),
+    ('timestamp(6) without time zone', '2026-11-01', EvidenceState.PASS),
+])
+def test_ordered_filters_require_compatible_authoritative_schema(data_type, value, expected):
+    case = make_case(value={'target':'test.orders','kind':'column','data_type':data_type})
+    result = evaluate_case(*case, filters=(QueryFilter(field='test.orders', operator='>=', value=value),))
+    assert result.state == expected
+    assert result.evidence_item_ids == (("EV-001",) if expected == EvidenceState.PASS else ())
+    assert result.recovery_actions == ()
+
+
 @pytest.mark.parametrize(
     "recovery,mandatory,expected",
     [
