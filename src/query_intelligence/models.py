@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from typing import Any,Literal
 from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class QueryFilter(BaseModel):
@@ -76,3 +76,16 @@ class QueryIntent(BaseModel):
     dimensions: tuple[str, ...] = Field(default_factory=tuple)
     filters: tuple[QueryFilter, ...] = Field(default_factory=tuple)
     unresolved_terms: tuple[str, ...] = Field(default_factory=tuple)
+    # Omit the empty extension when serializing so old aggregate intent hashes,
+    # saved generation bundles and join plans remain valid without migration.
+    projections: tuple[str, ...] = Field(default_factory=tuple, max_length=128,
+        exclude_if=lambda value: not value)
+
+    @model_validator(mode='after')
+    def validate_projection_contract(self):
+        if self.projections:
+            if self.operation not in {'select', 'filter', 'lookup'}:
+                raise ValueError('Explicit row projections require a row-query operation')
+            if len(set(self.projections)) != len(self.projections) or any(not field for field in self.projections):
+                raise ValueError('Projection fields must be nonempty and unique')
+        return self

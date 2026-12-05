@@ -1,0 +1,13 @@
+{
+  "provider": "ollama",
+  "endpoint": "http://127.0.0.1:11434",
+  "timeout_seconds": 300,
+  "settings": {
+    "model": "hf.co/defog/sqlcoder-7b-2:Q5_K_M",
+    "model_revision": "8412599a099c0921865df7fb55f970d4345ca32a8271c63ca207b06aa5dedc2c",
+    "temperature": 0,
+    "seed": 42,
+    "max_output_tokens": 512,
+    "context_tokens": 8192
+  }
+}

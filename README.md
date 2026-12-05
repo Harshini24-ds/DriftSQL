@@ -12,18 +12,21 @@ DriftSQL is an Enterprise Query Intelligence and Validation System. It is being 
 - **Month 3 verification:** The hybrid-QIM upgrade passed 583 tests in the user's full local PostgreSQL run. The separate agent-run offline suite passed 566 tests. Real local-model calls were checked separately; these counts are software tests, not research accuracy.
 - **QIM obligation report:** `python -m experiments.qim_metrics` compares runtime obligations with the existing 20-question development annotations and saves per-question CSV/JSON and a summary under `experiments/results/`. The December 1 run matched all 84 annotated obligations. This measures development-set obligation agreement.
 - **Month 3 demo:** `python scripts/month3_demo.py` displays query inputs, evidence states, decisions, reason codes, and controlled recovery scenarios. Use `--interactive` to enter questions or `--all-questions` to inspect the 20 base questions.
-- **Month 4:** Not started. Join planning, LLM SQL generation, SQL validation, bounded correction, and controlled execution remain to be implemented.
+- **Month 4:** Core implementation and live verification completed for the supported Olist scope: evidence-backed joins, actual pinned SQLCoder generation, SQL/live validation, bounded correction, read-only execution and Streamlit UI.
+- **Month 4 verification:** The user's full PostgreSQL suite passed **1,024 tests in 38.75 seconds**; the separate agent-run offline suite passed 1,007 tests. Recorded live checks cover two- and three-table queries, explicit-column clarification, unsupported-precheck rejection and EEVA permission denial. These are engineering checks, not held-out accuracy metrics.
+- **Month 5:** Starts on `codex/month5-member` with the paired B5/B6 runner, independent gold/split review and experiment configuration freeze. Formal evaluation results remain pending.
 
-The implemented flow is QIM precheck -> required evidence obligations -> retrieval/normalization -> EEVA -> GENERATE, CLARIFY, or REJECT. Approved recovery returns through evidence validation; unchanged evidence or exhausted recovery rejects the request. GENERATE approves evidence for downstream SQL generation; it does not produce SQL or query results yet.
+The implemented flow is QIM precheck -> required evidence obligations -> retrieval/normalization -> EEVA -> approved bundle -> join planning -> SQL generation -> SQL/live validation and bounded correction -> read-only execution. CLARIFY answers and approved recovery return through retrieval and EEVA. GENERATE approves evidence; the later SQL and execution checks determine whether a database query can run. Unchanged evidence, exhausted recovery or failed downstream checks stop the request.
 
 The Month 3 demo uses the actual QIM, retrieval, EEVA, conflict detector, and clarification controller with simulated catalog and permission checks. Its BRL-versus-USD claims are synthetic conflict fixtures, not verified currency facts. The saved evidence date is November 7, 2026. The demo does not exercise live PostgreSQL or automatically prove business definitions correct.
 
 ## Git branch workflow
 
 - `main` remains the stable baseline.
-- `develop` is the integration branch. Save the tested Month 3 work in a local commit before starting Month 4. The user chose to push after Month 4.
-- `codex/month3-member2` includes both members' Month 3 implementation commits.
-- Start Month 4 member branches from the verified local Month 3 checkpoint on `develop`.
+- `develop` is the local integration branch. Month 3 was checkpointed at `4df13d2` before Month 4 started.
+- `codex/month4-member2` preserves the tested Month 4 checkpoint. Fast-forward local `develop` to that checkpoint before beginning Month 5.
+- `codex/month5-member` is the Month 5 working branch; its name has no member number.
+- Remote publication remains a separate action, in the agreed order: latest Month 3 first, then Month 4. The local checkpoint does not push or change `main`.
 
 ## Safety and preservation
 
@@ -40,10 +43,13 @@ The Month 3 demo uses the actual QIM, retrieval, EEVA, conflict detector, and cl
 - DATA-003: Relational verification, adapter, registry, tests, and schema snapshot completed.
 - Month 2: QIM, evidence retrieval and normalization, value facts, schema-drift checks, evidence snapshots, and the Month 2 evaluation dataset completed.
 - Month 3: Evidence states, deterministic validation, mandatory/optional coverage, source conflict detection, reason codes, G/C/R decisions, frozen validated evidence bundles, approved recovery plans, two-cycle control, and no-progress rejection implemented.
+- Month 4: Supported strict joins, pinned local LLM SQL generation, Stage 2 validation, maximum-two SQL correction, bounded read-only execution, trace artifacts and Streamlit UI implemented and functionally verified.
 
 See the project blueprints in `docs/blueprints/` for the authoritative architecture and roadmap.
 
 See [Month 3 handoff](docs/MONTH3_HANDOFF.md) for verification, remaining integration work, supported QIM scope and Month 4 entry tasks. [Implementation ownership](docs/implementation_ownership.md) follows Production Blueprint Section 59.6. Paper-only experiments under `evaluations/` remain separate from these integration checks.
+
+See the [Month 4 handoff](docs/MONTH4_HANDOFF.md) for live-run evidence, the supported profile and Month 5 prerequisites. The [UI guide](docs/MONTH4_UI.md) launches the current local interface on port 8502. Non-strict lookups, richer SQL profiles and hosted company authentication remain outside the enabled scope.
 
 The [Month 1 through 3 risk review](docs/MONTH3_RISK_REVIEW.md) records the remaining scope limits and the follow-up fix for conditions such as customer identifiers and locations being dropped from an interpreted request.
 
