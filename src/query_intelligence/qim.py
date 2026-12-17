@@ -8,13 +8,44 @@ from src.evidence.schema import load_schema_snapshot
 from src.query_intelligence.models import QueryFilter, QueryIntent, QueryRequest
 
 
-UNSUPPORTED_OPERATIONS = frozenset(
-    {"insert", "update", "delete", "create", "drop", "alter", "truncate"}
+# Stable order keeps mixed unsupported requests deterministic. This is an
+# input-scope guard, not a replacement for downstream SQL/DB enforcement.
+UNSUPPORTED_OPERATIONS = (
+    "insert", "update", "delete", "create", "drop", "alter", "truncate",
+    "remove", "erase", "modify", "overwrite", "replace", "grant", "revoke",
+    "vacuum", "reindex", "execute", "exec", "call", "merge", "rename",
+    "add", "enable", "disable", "change", "reset", "copy", "import",
+    "export", "refresh", "analyze", "commit", "rollback",
 )
 
 
 def _tokens(text: str) -> list[str]:
-    return re.findall(r"[a-z0-9_]+", text.casefold())
+    # Keep Unicode words visible to the coverage guard. Dropping accented or
+    # non-Latin qualifiers would silently broaden the interpreted question.
+    return re.findall(r"\w+", text.casefold())
+
+
+def _table_phrases(table_name: str) -> tuple[tuple[str, ...], ...]:
+    words = table_name.split("_")
+    phrases = [tuple(words), (table_name,)]
+    if table_name == "order_items":
+        phrases.extend((("order", "line", "items"), ("order", "line", "item")))
+    if len(words) > 1:
+        phrases.append((words[-1],))
+    if words[-1].endswith("s"):
+        phrases.append((*words[:-1], words[-1][:-1]))
+        if len(words) > 1:
+            phrases.append((words[-1][:-1],))
+    if "name" in words:
+        phrases.append(tuple(word for word in words if word != "name"))
+    if table_name == "product_category_name_translation":
+        phrases.extend((("category", "translation"), ("category", "name", "translation")))
+    return tuple(dict.fromkeys(phrases))
+
+
+def _column_phrases(column_name: str) -> tuple[tuple[str, ...], ...]:
+    words = tuple(column_name.split("_"))
+    return tuple(dict.fromkeys((words, (column_name,), (words[-1],))))
 
 
 def _contains_phrase(tokens: list[str], phrase: list[str]) -> bool:
@@ -44,44 +75,7 @@ def _table_names_in_question(question: str) -> tuple[str, ...]:
 
     for table in snapshot["tables"]:
         table_name = table["table_name"]
-        table_tokens = table_name.split("_")
-        phrase_variants = [table_tokens]
-
-        if table_name == "order_items":
-            phrase_variants.append(["order", "line", "items"])
-            phrase_variants.append(["order", "line", "item"])
-
-        # Natural questions often use the distinctive table noun without its
-        # technical prefix, e.g. "reviews" for ``order_reviews``. This is safe
-        # only when the final noun identifies one schema table.
-        if len(table_tokens) > 1:
-            phrase_variants.append([table_tokens[-1]])
-
-        # Recognize simple singular forms, e.g. "order item".
-        singular_variants = []
-        if table_tokens[-1].endswith("s"):
-            singular_variants.append(table_tokens[-1][:-1])
-            phrase_variants.append(
-                [*table_tokens[:-1], table_tokens[-1][:-1]]
-            )
-
-        if len(table_tokens) > 1:
-            singular_variants.append(
-                table_tokens[-1][:-1]
-                if table_tokens[-1].endswith("s")
-                else table_tokens[-1]
-            )
-            phrase_variants.extend([[word] for word in singular_variants])
-
-        # Olist's physical lookup table includes "name" in its identifier;
-        # users commonly say "category translation" instead.
-        if "name" in table_tokens:
-            phrase_variants.append(
-                [token for token in table_tokens if token != "name"]
-            )
-
-        # Avoid duplicate variants before matching.
-        phrase_variants = list(dict.fromkeys(tuple(phrase) for phrase in phrase_variants))
+        phrase_variants = (*_table_phrases(table_name), (snapshot["schema"], table_name))
 
         for phrase in phrase_variants:
             for start in range(len(question_tokens) - len(phrase) + 1):
@@ -139,6 +133,7 @@ def _classify_operation(question: str) -> str:
         "total" in tokens
         or "sum" in tokens
         or "average" in tokens
+        or "avg" in tokens
         or _is_count_request(question)
     ):
         return "aggregate"
@@ -169,17 +164,11 @@ def _columns_mentioned(
 
         for column in table["columns"]:
             column_name = column["column_name"]
-            column_tokens = column_name.split("_")
-            phrases = [column_tokens]
-
-            # In a table-specific context, users commonly shorten
-            # customer_state/seller_state to just "state".
-            if len(column_tokens) > 1:
-                phrases.append([column_tokens[-1]])
+            phrases = _column_phrases(column_name)
 
             for phrase in phrases:
                 for start in range(len(tokens) - len(phrase) + 1):
-                    if tokens[start : start + len(phrase)] == phrase:
+                    if tokens[start : start + len(phrase)] == list(phrase):
                         target = f"{entity}.{column_name}"
                         matches.append((start, len(phrase), target))
 
@@ -254,6 +243,127 @@ def _strict_join_dimension(
     return ()
 
 
+def _has_unparsed_detail(
+    question: str,
+    entities: tuple[str, ...],
+    measures: tuple[str, ...],
+    dimensions: tuple[str, ...],
+    filters: tuple[QueryFilter, ...],
+) -> bool:
+    """Require vocabulary coverage by the bounded interpretation.
+
+    Account for schema phrases actually used by the intent and a small grammar
+    of supported requests. Predicate/link words are consumed only by a parsed
+    status filter, grouping or verified lookup pattern. Remaining words must
+    reach clarification rather than disappear. This is deliberately conservative,
+    not a general semantic parser or a proof of arbitrary-language equivalence.
+    """
+    tokens = _tokens(question)
+    covered: set[int] = set()
+
+    def cover(phrase: tuple[str, ...]) -> bool:
+        found = False
+        for start in range(len(tokens) - len(phrase) + 1):
+            if tokens[start:start + len(phrase)] == list(phrase):
+                covered.update(range(start, start + len(phrase)))
+                found = True
+        return found
+
+    def cover_words(words: set[str]) -> None:
+        covered.update(index for index, token in enumerate(tokens) if token in words)
+
+    snapshot = load_schema_snapshot()
+    schema = snapshot["schema"]
+    table_phrases = {
+        f"{schema}.{table['table_name']}": (
+            *_table_phrases(table["table_name"]), (schema, table["table_name"]),
+        )
+        for table in snapshot["tables"]
+        if f"{schema}.{table['table_name']}" in entities
+    }
+    for phrases in table_phrases.values():
+        for phrase in phrases:
+            cover(phrase)
+
+    used_fields = set(measures) | set(dimensions) | {item.field for item in filters}
+    grouping_references: set[tuple[str, ...]] = set()
+    for table in snapshot["tables"]:
+        entity = f"{schema}.{table['table_name']}"
+        if entity not in entities:
+            continue
+        for column in table["columns"]:
+            target = f"{entity}.{column['column_name']}"
+            if target not in used_fields:
+                continue
+            phrases = (*_column_phrases(column["column_name"]), tuple(_tokens(target)))
+            for phrase in phrases:
+                cover(phrase)
+            if target in dimensions:
+                grouping_references.update(phrases)
+
+    # Per-entity grouping is represented by the verified relationship key,
+    # rather than a user's unverified choice of join columns.
+    for relation in snapshot["strict_relationships"]:
+        child = f"{schema}.{relation['child_table']}"
+        parent = f"{schema}.{relation['parent_table']}"
+        if child not in entities or parent not in entities:
+            continue
+        for entity, columns in ((child, relation["child_columns"]),
+                                (parent, relation["parent_columns"])):
+            if any(f"{entity}.{column}" in dimensions for column in columns):
+                grouping_references.update(table_phrases[entity])
+
+    grouped = False
+    for reference in grouping_references:
+        for prefix in (("each",), ("per",), ("by",), ("in", "each"),
+                       ("for", "each"), ("by", "each")):
+            if cover((*prefix, *reference)):
+                grouped = True
+
+        if len(entities) > 1:
+            cover(("associated", "with", "each", *reference))
+            cover(("associated", "with", "per", *reference))
+        if {f"{schema}.order_items", f"{schema}.sellers"} <= set(entities):
+            cover(("supplied", "by", "each", *reference))
+    if grouped:
+        cover_words({"use", "uses", "have", "has"})
+
+    # The existing non-strict lookup example expresses presence of a verified
+    # lookup, not an arbitrary unparsed relationship between two named tables.
+    lookup_presence = False
+    if len(entities) == 2 and not dimensions and set(tokens) & {"have", "has"}:
+        lookup_presence = any(
+            {f"{schema}.{relation['child_table']}", f"{schema}.{relation['parent_table']}"}
+            == set(entities)
+            for relation in snapshot["non_strict_lookups"]
+        )
+        if lookup_presence:
+            cover_words({"have", "has"})
+    if len(entities) > 1 and not grouped and not lookup_presence:
+        return True
+
+    if len(filters) == 1 and filters[0].field == f"{schema}.orders.order_status":
+        cover_words({str(filters[0].value), "where", "filter", "have", "has",
+                     "with", "equal", "equals", "to"})
+
+    cover_words({
+        "how", "many", "what", "is", "are", "the", "a", "an", "of", "there",
+        "count", "number", "total", "sum", "average", "avg", "show", "list",
+        "give", "me", "please", "can", "could", "you", "all", "records",
+        "record", "rows", "row", "entries", "entry", "recorded", "stored",
+        "listed", "exist", "exists",
+    })
+    for scope in ("dataset", "database", "catalog", "olist"):
+        cover(("in", scope))
+        cover(("in", "the", scope))
+    if len(entities) == 1:
+        for phrases in table_phrases.values():
+            for phrase in phrases:
+                for prefix in ("on", "from", "in"):
+                    cover((prefix, *phrase))
+    return len(covered) != len(tokens)
+
+
 def build_query_intent(request: QueryRequest) -> QueryIntent:
     """Create an initial intent; unresolved details remain explicit."""
     entities = _table_names_in_question(request.question)
@@ -274,7 +384,7 @@ def build_query_intent(request: QueryRequest) -> QueryIntent:
     requested_aggregations = set()
     if {"average", "avg"} & question_tokens:
         requested_aggregations.add("avg")
-    if {"sum", "total"} & question_tokens:
+    if "sum" in question_tokens or ("total" in question_tokens and not _is_count_request(request.question)):
         requested_aggregations.add("sum")
 
     numeric_aggregation = bool(requested_aggregations)
@@ -299,25 +409,76 @@ def build_query_intent(request: QueryRequest) -> QueryIntent:
         if not dimensions:
             dimensions = _strict_join_dimension(request.question, entities)
 
-    if "delivered" in question_tokens:
-        status_target = next(
-            (
-                target
-                for target in mentioned_columns
-                if target.endswith(".order_status")
-            ),
-            None,
-        )
-        if status_target is not None:
-            filters = (
-                QueryFilter(field=status_target, operator="=", value="delivered"),
-            )
+    # These are recognized input literals, not verified data facts. Retrieval
+    # and EEVA must still confirm the requested value against approved evidence.
+    status_values = question_tokens & {
+        "approved", "canceled", "created", "delivered", "invoiced",
+        "processing", "shipped", "unavailable",
+    }
+    status_target = "olist_raw.orders.order_status"
+    if status_values and "olist_raw.orders" in entities:
+        if len(status_values) == 1:
+            filters = (QueryFilter(field=status_target, operator="=", value=next(iter(status_values))),)
+        else:
+            unresolved_terms.append("status_filter:multiple_values")
+
+    # The current contract/parser cannot faithfully express these details.
+    # Preserve an explicit unresolved marker so EEVA cannot approve a simpler
+    # interpretation after silently losing the original condition.
+    text = request.question.casefold()
+    if re.search(r"\b(last|this|next|previous|past)\s+(?:\d+\s+)?(?:day|week|month|year|quarter)s?\b|\b(today|yesterday|tomorrow|daily|weekly|monthly|yearly)\b|\b(?:19|20)\d{2}\b|\b(?:january|february|march|april|may|june|july|august|september|october|november|december)\b", text):
+        unresolved_terms.append("temporal_condition:" + request.question.strip())
+    if re.search(r"\b(above|below|over|under|greater|less|between|at least|at most|more than|fewer than)\b|[<>!=]=?|\b\d+(?:\.\d+)?\b", text):
+        unresolved_terms.append("numeric_or_comparison_condition:" + request.question.strip())
+    if question_tokens & {"not", "never", "except", "excluding", "without", "neither", "nor"}:
+        unresolved_terms.append("negation:" + request.question.strip())
+    if "or" in question_tokens:
+        unresolved_terms.append("disjunction:" + request.question.strip())
+    if operation in {"rank", "trend", "compare"}:
+        unresolved_terms.append("unsupported_detail:" + operation)
+    if grouping_requested and not dimensions:
+        unresolved_terms.append("grouping")
+    # Only the single positive order-status predicate is parsed in this version.
+    # Other explicit predicate clauses must remain unresolved.
+    predicate_text = text
+    if dimensions and len(entities) > 1:
+        predicate_text = re.sub(r"\bassociated with (?:each|per) \w+\b", "", predicate_text)
+    predicate_requested = bool(set(_tokens(predicate_text)) & {"where", "filter", "whose", "having", "with"})
+    status_requested = bool(question_tokens & {"status", "statuses"})
+    if predicate_requested or status_requested:
+        if len(filters) == 1:
+            clause = re.search(r"\b(?:where|with|whose|having|filter|have|has)\b(.*)", text)
+            remainder = set(_tokens(clause.group(1))) if clause else set()
+            allowed = {"order", "status", "is", "are", "equal", "equals", "to", "of", "a", "the", str(filters[0].value)}
+            if remainder - allowed or question_tokens & {"and", "or", "whose", "having"}:
+                unresolved_terms.append("additional_filter:" + request.question.strip())
+        elif predicate_requested or (status_requested and not grouping_requested):
+            unresolved_terms.append("filter:" + request.question.strip())
+
+    # Short column aliases must be unique across the mentioned tables. The
+    # earlier linker picked an arbitrary target when several fields matched.
+    snapshot = load_schema_snapshot()
+    for token in question_tokens:
+        ambiguous = {
+            f"{snapshot['schema']}.{table['table_name']}.{column['column_name']}"
+            for table in snapshot["tables"]
+            if f"{snapshot['schema']}.{table['table_name']}" in entities
+            for column in table["columns"]
+            if column["column_name"].split("_")[-1] == token
+        }
+        if len(ambiguous) > 1 and any(target in mentioned_columns for target in ambiguous):
+            # A fully qualified column name is not a short alias.
+            if not any(target.rsplit(".", 1)[-1] in question_tokens for target in ambiguous):
+                unresolved_terms.append("ambiguous_column:" + token)
 
     if operation == "aggregate" and not measures:
         unresolved_terms.append("measure")
 
     if not entities:
         unresolved_terms.append("entity")
+
+    if _has_unparsed_detail(request.question, entities, measures, dimensions, filters):
+        unresolved_terms.append("unparsed_detail:" + request.question.strip())
 
     return QueryIntent(
         request_id=request.request_id,
@@ -328,5 +489,5 @@ def build_query_intent(request: QueryRequest) -> QueryIntent:
         aggregation=aggregation,
         dimensions=dimensions,
         filters=filters,
-        unresolved_terms=tuple(unresolved_terms),
+        unresolved_terms=tuple(dict.fromkeys(unresolved_terms)),
     )
