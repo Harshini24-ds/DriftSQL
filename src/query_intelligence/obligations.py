@@ -173,6 +173,12 @@ def build_required_evidence_obligations(
             constraint_type="role_allows_column_read",
         )
 
+    for field in intent.projections:
+        add(EvidenceType.SCHEMA, field, 'Confirm the requested output column exists.',
+            constraint_type='field_exists')
+        add(EvidenceType.PERMISSION, field, 'Confirm the active role may read the requested output column.',
+            constraint_type='role_allows_column_read')
+
     for query_filter in intent.filters:
         field = query_filter.field.strip()
         if not field:

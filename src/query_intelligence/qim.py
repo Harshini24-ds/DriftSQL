@@ -6,6 +6,7 @@ import re
 
 from src.evidence.schema import load_schema_snapshot
 from src.query_intelligence.models import QueryFilter, QueryIntent, QueryRequest
+from src.query_intelligence.routes import candidate_relationships, unique_shortest_route
 
 
 # Stable order keeps mixed unsupported requests deterministic. This is an
@@ -186,61 +187,76 @@ def _columns_mentioned(
     return tuple(dict.fromkeys(selected))
 
 
-def _strict_join_dimension(
-    question: str,
-    entities: tuple[str, ...],
-) -> tuple[str, ...]:
-    """Resolve an explicit per-entity grouping using verified join keys only."""
+def _grouped_entity(question,entities,snapshot):
+    """Bind an explicit each/per table phrase, preferring its longest name."""
     tokens = _tokens(question)
     group_index = next(
         (index for index, token in enumerate(tokens[:-1]) if token in {"each", "per"}),
         None,
     )
     if group_index is None:
-        return ()
-
-    snapshot = load_schema_snapshot()
-    schema_name = snapshot["schema"]
-    entity_tables = {
-        entity.rsplit(".", maxsplit=1)[-1]
-        for entity in entities
-    }
-
-    grouped_table = None
+        return None
+    candidates=[]
     for table in snapshot["tables"]:
         table_name = table["table_name"]
-        table_tokens = table_name.split("_")
-        noun_forms = {table_tokens[-1]}
-        if table_tokens[-1].endswith("s"):
-            noun_forms.add(table_tokens[-1][:-1])
-        if (
-            table_name in entity_tables
-            and tokens[group_index + 1] in noun_forms
-        ):
-            grouped_table = table_name
-            break
+        entity=f"{snapshot['schema']}.{table_name}"
+        if entity not in entities: continue
+        for phrase in _table_phrases(table_name):
+            if tokens[group_index+1:group_index+1+len(phrase)]==list(phrase):
+                candidates.append((len(phrase),entity))
+    if not candidates: return None
+    longest=max(length for length,_ in candidates)
+    matches={entity for length,entity in candidates if length==longest}
+    return next(iter(matches)) if len(matches)==1 else None
 
-    if grouped_table is None:
+
+def _strict_join_dimension(question,entities,*,catalog=None):
+    """Resolve per-parent identity through one unique shortest strict route.
+
+    A child foreign key is not the child's entity identity. Unsupported child
+    identity/composite strategies remain unresolved instead of being guessed.
+    """
+    snapshot=catalog if catalog is not None else load_schema_snapshot()
+    grouped=_grouped_entity(question,entities,snapshot)
+    if grouped is None or len(set(entities))<2:
         return ()
+    strict=tuple(edge for edge in candidate_relationships(snapshot) if edge[3]=='STRICT_VERIFIED')
+    identities=set()
+    for other in set(entities)-{grouped}:
+        route,problem=unique_shortest_route(other,grouped,strict,4096)
+        if problem or not route or route[-1][1]!=grouped:
+            return ()
+        identities.add(tuple(f'{grouped}.{parent_column}' for _,parent_column in route[-1][2]))
+    return next(iter(identities)) if len(identities)==1 else ()
 
-    for relation in snapshot["strict_relationships"]:
-        child = relation["child_table"]
-        parent = relation["parent_table"]
-        if child not in entity_tables or parent not in entity_tables:
-            continue
-        if grouped_table == child:
-            columns = relation["child_columns"]
-        elif grouped_table == parent:
-            columns = relation["parent_columns"]
-        else:
-            continue
 
-        return tuple(
-            f"{schema_name}.{grouped_table}.{column}"
-            for column in columns
-        )
+def _counted_entity(question,entities,snapshot):
+    """Find the count noun after the count phrase, before a condition/group.
 
-    return ()
+    Leading 'per customer' must not turn an order count into a customer count.
+    Multiple bare count nouns remain unresolved rather than selecting one.
+    """
+    tokens=_tokens(question);start=None
+    for index,token in enumerate(tokens):
+        if token=='count': start=index+1;break
+        if tokens[index:index+2] in (['how','many'],['number','of']): start=index+2;break
+    if start is None: return None
+    end=next((index for index in range(start,len(tokens))
+        if tokens[index] in {'each','per','by','where','with','from','in','for','have','has'}),len(tokens))
+    segment=tokens[start:end];candidates=[]
+    for table in snapshot['tables']:
+        entity=f"{snapshot['schema']}.{table['table_name']}"
+        if entity not in entities: continue
+        for phrase in _table_phrases(table['table_name']):
+            for index in range(len(segment)-len(phrase)+1):
+                if segment[index:index+len(phrase)]==list(phrase):
+                    candidates.append((index,-len(phrase),entity))
+    covered=set();found=set()
+    for index,negative_length,entity in sorted(candidates):
+        positions=set(range(index,index-negative_length))
+        if positions & covered: continue
+        covered.update(positions);found.add(entity)
+    return next(iter(found)) if len(found)==1 else None
 
 
 def _has_unparsed_detail(
@@ -312,6 +328,10 @@ def _has_unparsed_detail(
                                 (parent, relation["parent_columns"])):
             if any(f"{entity}.{column}" in dimensions for column in columns):
                 grouping_references.update(table_phrases[entity])
+    route_dimensions=_strict_join_dimension(question,entities,catalog=snapshot)
+    if route_dimensions and set(route_dimensions)<=set(dimensions):
+        for target in route_dimensions:
+            grouping_references.update(table_phrases[target.rsplit('.',1)[0]])
 
     grouped = False
     for reference in grouping_references:
@@ -380,6 +400,11 @@ def build_query_intent(request: QueryRequest) -> QueryIntent:
     if _is_count_request(request.question):
         measures = ("count",)
         aggregation = "count"
+        counted=_counted_entity(request.question,entities,load_schema_snapshot())
+        if counted is not None:
+            entities=(counted,*(entity for entity in entities if entity!=counted))
+        elif len(entities)>1:
+            unresolved_terms.append('counted_entity')
 
     requested_aggregations = set()
     if {"average", "avg"} & question_tokens:

@@ -548,6 +548,8 @@ def start_clarification(
 def advance_clarification(
     session: ClarificationSession,
     update: RecoveryUpdate,
+    *,
+    analysis_expander=None,
 ) -> ClarificationSession:
     """Accept a server-built recovery update and run EEVA again.
 
@@ -626,6 +628,26 @@ def advance_clarification(
             intent,
             access_context=session.analysis.access_context,
         )
+
+        # Optional trusted server integration (e.g. Month 4 intermediate join
+        # obligations). This callback is never accepted from a client answer.
+        # The default Month 3 transition and its counters are unchanged.
+        if analysis_expander is not None:
+            base = analysis
+            analysis = analysis_expander(base)
+            if (not isinstance(analysis, QueryAnalysisResult)
+                    or analysis.access_context != base.access_context
+                    or analysis.intent.model_dump(exclude={'unresolved_terms'}) != base.intent.model_dump(exclude={'unresolved_terms'})
+                    or not set(base.intent.unresolved_terms) <= set(analysis.intent.unresolved_terms)):
+                raise ValueError('Server expansion cannot change the clarified intent or identity')
+            expanded = {item.requirement_id: item for item in analysis.required_evidence_obligations}
+            for item in base.required_evidence_obligations:
+                if item.evidence_type.value == 'RELATIONSHIP':
+                    continue  # An impossible direct pair can become a verified multi-hop route.
+                kept = expanded.get(item.requirement_id)
+                if (kept is None or (kept.evidence_type, kept.mandatory, kept.expected_source_types) !=
+                        (item.evidence_type, item.mandatory, item.expected_source_types)):
+                    raise ValueError('Server expansion cannot drop mandatory non-relationship requirements')
 
         if analysis.precheck.decision != PrecheckDecision.ACCEPT:
             raise ValueError(

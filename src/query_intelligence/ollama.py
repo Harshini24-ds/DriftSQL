@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import json
 from pathlib import Path
+from typing import ClassVar
 from urllib.parse import urlsplit
 from urllib.request import Request, build_opener, ProxyHandler, HTTPRedirectHandler
 
@@ -13,6 +14,7 @@ class _NoRedirect(HTTPRedirectHandler):
 
 @dataclass(frozen=True)
 class OllamaInterpreter:
+    MAX_TIMEOUT_SECONDS: ClassVar[float] = 180
     model: str = 'qwen3:4b-instruct'
     endpoint: str = 'http://127.0.0.1:11434'
     timeout_seconds: float = 90
@@ -31,7 +33,7 @@ class OllamaInterpreter:
                 or parts.username or parts.password or parts.query or parts.fragment
                 or parts.path not in {'', '/'}):
             raise ValueError('Ollama endpoint must be a local HTTP origin')
-        if not 0 < self.timeout_seconds <= 180 or not self.model.strip():
+        if not 0 < self.timeout_seconds <= self.MAX_TIMEOUT_SECONDS or not self.model.strip():
             raise ValueError('Invalid model or timeout')
 
     def _request(self, path, payload=None):

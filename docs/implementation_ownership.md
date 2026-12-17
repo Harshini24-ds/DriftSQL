@@ -1,6 +1,8 @@
 # DriftSQL implementation ownership
 
-This task allocation follows Production Implementation Blueprint Section 59.6 and Master Blueprint Section 46. Member numbers identify implementation responsibilities; paper authorship and research results remain jointly owned.
+The user confirmed on December 3, 2026 that they will implement all remaining components. Month 4 is therefore executed by one implementer across contracts, joins, generation, validation, correction, execution, UI and tests. The historical Member 1/Member 2 split below does not create a dependency on another implementer. Independent review remains separate from self-verification.
+
+The original task allocation follows Production Implementation Blueprint Section 59.6 and Master Blueprint Section 46. It is retained below as planning history; this operational ownership update does not alter the blueprint's technical requirements or make a statement about paper authorship.
 
 | Area | Primary owner | Shared review |
 |---|---|---|

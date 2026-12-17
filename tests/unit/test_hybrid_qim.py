@@ -108,6 +108,34 @@ def test_provider_failure_retains_unresolved_intent():
     result = interpret_query(request('Count orders from Sao Paulo'), model=SimpleNamespace(model='test', complete=fail))
     assert result.method == 'fallback'
     assert result.error_code == 'TimeoutError'
+
+
+@pytest.mark.parametrize('question,entities,dimensions',[
+    ('How many order items are associated with each customer in SP?',
+        ['olist_raw.order_items','olist_raw.customers'],['olist_raw.customers.customer_id']),
+    ('How many orders for each customer in SP?',
+        ['olist_raw.orders','olist_raw.customers'],['olist_raw.customers.customer_id'])])
+def test_grouped_location_literal_cannot_disappear_without_a_filter(question,entities,dimensions):
+    result=interpret_query(request(question),model=provider(dict(operation='aggregate',entities=entities,
+        measures=['count'],aggregation='count',dimensions=dimensions)))
+    assert result.intent.unresolved_terms
+    assert any('not_represented' in term for term in result.intent.unresolved_terms)
+
+
+def test_model_cannot_turn_a_child_foreign_key_into_the_entity_identity():
+    result=interpret_query(request('How many customers per order?'),model=provider(dict(operation='aggregate',
+        entities=['olist_raw.customers','olist_raw.orders'],measures=['count'],aggregation='count',
+        dimensions=['olist_raw.orders.customer_id'])))
+    assert result.intent.unresolved_terms
+    assert any(term.startswith('grouping_identity_not_represented:') for term in result.intent.unresolved_terms)
+
+
+def test_model_cannot_reverse_the_counted_entity_while_representing_a_literal_filter():
+    result=interpret_query(request('How many order items per customer with price above 100?'),model=provider(dict(
+        operation='aggregate',entities=['olist_raw.customers','olist_raw.order_items'],measures=['count'],aggregation='count',
+        dimensions=['olist_raw.customers.customer_id'],filters=[dict(field='olist_raw.order_items.price',operator='>',
+            value=100,source_text='price above 100')])))
+    assert any(term.startswith('counted_entity_not_represented:') for term in result.intent.unresolved_terms)
     assert result.intent.unresolved_terms
 
 

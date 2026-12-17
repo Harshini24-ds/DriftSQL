@@ -20,10 +20,10 @@ from src.evidence.glossary import build_glossary_evidence
 from src.query_intelligence.filter_types import NUMERIC_TYPES, TEMPORAL_TYPES, compatible_filter, base_type
 from src.query_intelligence.models import QueryFilter, QueryIntent, QueryRequest
 from src.query_intelligence.precheck import PrecheckDecision, precheck_query_intent
-from src.query_intelligence.qim import build_query_intent
+from src.query_intelligence.qim import build_query_intent, _grouped_entity, _strict_join_dimension, _counted_entity
 
 
-PROMPT_VERSION = 'qim-interpretation-v1'
+PROMPT_VERSION = 'qim-interpretation-v2'
 SYSTEM_PROMPT = """Interpret an Olist question as structured read-only intent, never SQL.
 Use only supplied canonical table/column names. Tables are fully qualified;
 columns are schema.table.column. Choose the fewest necessary tables. For an
@@ -268,6 +268,18 @@ def _validated_intent(proposal, draft, request, catalog, calendar_timezone):
     resolved_periods = {item.source_text.strip().casefold() for item in proposal.temporal_conditions}
     unresolved = [term for term in proposal.unresolved_terms
                   if term.strip().casefold() not in resolved_periods | resolved_conditions]
+    grouped_entity=_grouped_entity(request.question,draft.entities,catalog)
+    if draft.aggregation=='count' and proposal.aggregation=='count':
+        counted=_counted_entity(request.question,draft.entities,catalog)
+        if counted is None and len(draft.entities)==1:
+            counted=draft.entities[0]
+        if counted is None or proposal.entities[0]!=counted:
+            unresolved.append('counted_entity_not_represented:'+str(counted))
+    if grouped_entity is not None:
+        identity=_strict_join_dimension(request.question,tuple(proposal.entities),catalog=catalog)
+        if (not set(draft.entities)<=set(proposal.entities) or grouped_entity not in proposal.entities
+                or not identity or not set(identity)<=set(proposal.dimensions)):
+            unresolved.append('grouping_identity_not_represented:'+grouped_entity)
     if re.search(r'\bor\b', request.question, re.I):
         unresolved.append('disjunction_requires_explicit_plan')
     sources = [item.source_text.casefold() for item in
@@ -312,9 +324,9 @@ def _validated_intent(proposal, draft, request, catalog, calendar_timezone):
     known_words = set(re.findall(r'\w+', ' '.join([*tables, *columns]).replace('_', ' ')))
     syntax = {'the','a','an','of','is','are','whose','city','state','customer','customers',
               'seller','sellers','with','for','to','and','above','below','under','in',
-              'from','near','than','greater','less','status'}
+              'from','near','than','greater','less','status','each','per','by','dataset','database','catalog','olist'}
     represented = set(re.findall(r'\w+', ' '.join(str(item.value) for item in filters).casefold()))
-    for tail in re.findall(r'\b(?:from|near|belong to|belongs to|belonging to|for customers?|for sellers?)\s+(.+)',
+    for tail in re.findall(r'\b(?:from|in|near|belong to|belongs to|belonging to|for customers?|for sellers?)\s+(.+)',
                            request.question.casefold()):
         required = set(re.findall(r'\w+', tail)) - known_words - syntax
         if required - represented:
