@@ -1,0 +1,28 @@
+{
+  "dataset_id": "olist-month5-challenge-draft-v1",
+  "version": "month5-review-draft-v1",
+  "kind": "draft_review_corpus",
+  "runtime_use": false,
+  "created_at": "2026-12-09T05:00:54.638226+00:00",
+  "split_frozen": false,
+  "review": {
+    "status": "DRAFT",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "annotation_version": "month5-review-draft-v1",
+    "defined_without_runtime_outputs": true,
+    "note": "Author proposals only. Human review and materialized-scenario audit have not occurred."
+  },
+  "scenario_materialization_ready": false,
+  "reference_results_ready": false,
+  "predictions_generated": false,
+  "source_sha256": {
+    "artifacts/schema_snapshot.json": "686a46157208dc6fec769309859f909b3405c62e63361d22ba6bb72ff826f622",
+    "evidence/metadata.json": "cab7d9f63dca3ddfb32cd48fcbe713b203db7acf34f6228a0f2aa5c87e52772d",
+    "evidence/glossary.json": "01992d7696d9962da608352f10e19f1ec15f40d4ccf3cf2a0a16f8251c6d2648",
+    "evidence/policies.json": "209837af7005f249ca98d9e5f0c357bad1b2fcaec6347d3e7a5ace49e3076b3d",
+    "evidence/documents/olist_rules.json": "e722035e23877d2a812a060d8ffa9e8f6c0677d28c6c3217c93e004e24372c30",
+    "datasets/gold_obligations/month2_gold_rq.json": "541ecf18b5e09ebdf44d451c87d6d7bd5134c6d1e165242210261a44ecabb99c",
+    "evaluations/month3/base_questions.json": "3f562df6bca05d5700ea0332ab5f59188944c9e8e1a073ca33905d2b44cd615b"
+  }
+}

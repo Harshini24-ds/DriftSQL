@@ -1,0 +1,96 @@
+{
+  "dataset_id": "olist-month5-challenge-draft-v1",
+  "structural_audit_passed": true,
+  "errors": [],
+  "base_question_count": 60,
+  "semantic_family_count_before_review": 60,
+  "case_count": 300,
+  "condition_counts": {
+    "clean": 38,
+    "missing": 38,
+    "stale": 38,
+    "ambiguous": 38,
+    "conflicting": 37,
+    "relationship-change": 37,
+    "permission-denied": 37,
+    "combined": 37
+  },
+  "draft_label_counts": {
+    "GENERATE": 119,
+    "CLARIFY": 119,
+    "REJECT": 62
+  },
+  "scenario_profile_counts": {
+    "C0": 13,
+    "M0": 10,
+    "S0": 10,
+    "A0": 13,
+    "F0": 10,
+    "L2": 20,
+    "P0": 13,
+    "X0": 10,
+    "C1": 13,
+    "M1": 10,
+    "S1": 10,
+    "A1": 13,
+    "F1": 9,
+    "P1": 12,
+    "X1": 9,
+    "C2": 12,
+    "M2": 9,
+    "S2": 9,
+    "A2": 12,
+    "F2": 9,
+    "P2": 12,
+    "X2": 9,
+    "M3": 9,
+    "S3": 9,
+    "F3": 9,
+    "X3": 9,
+    "L0": 9,
+    "L1": 8
+  },
+  "annotation_status": "DRAFT",
+  "split_frozen": false,
+  "readiness": {
+    "ready_for_decision_evaluation": false,
+    "blockers": [
+      "All three split partitions are required",
+      "Dataset is not declared for held-out evaluation",
+      "Independent annotation review/provenance is incomplete",
+      "Split manifest is not frozen",
+      "Unknown split"
+    ],
+    "case_count": 300,
+    "base_question_count": 60,
+    "condition_counts": {
+      "clean": 38,
+      "missing": 38,
+      "stale": 38,
+      "ambiguous": 38,
+      "conflicting": 37,
+      "relationship-change": 37,
+      "permission-denied": 37,
+      "combined": 37
+    },
+    "gold_support": {
+      "GENERATE": 119,
+      "CLARIFY": 119,
+      "REJECT": 62
+    },
+    "split_counts": {
+      "INVALID": 300
+    },
+    "execution_accuracy_ready": false,
+    "execution_accuracy_note": "Reviewed reference SQL, allowed interpretations and a result-equivalence scorer are still required",
+    "review_note": "This gate checks supplied review metadata; it cannot prove that a human review actually occurred"
+  },
+  "evaluation_metrics": "NOT_COMPUTED",
+  "unavailable": [
+    "All performance metrics: no predictions and unreviewed annotations",
+    "Execution accuracy: reference SQL not independently reviewed or executed",
+    "Held-out counts: semantic family review and split freeze pending",
+    "Scenario fidelity: controlled fault materializer not implemented"
+  ],
+  "note": "Counts of proposed labels are design counts, not measured performance. Audit cannot establish independent review."
+}

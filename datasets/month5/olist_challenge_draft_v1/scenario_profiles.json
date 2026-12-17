@@ -1,0 +1,659 @@
+[
+  {
+    "profile_id": "C0",
+    "condition": "clean",
+    "proposed_decision": "GENERATE",
+    "policy_rule": "G1",
+    "description": "All mandatory evidence is current, applicable, consistent and accessible.",
+    "fault_specs": [],
+    "recovery": {
+      "expected": "not_needed",
+      "proposed_completed_cycles": null,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "ALL_MANDATORY_EVIDENCE_PASS"
+    ],
+    "mandatory_conflict": false,
+    "permission_denied": false,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "C1",
+    "condition": "clean",
+    "proposed_decision": "GENERATE",
+    "policy_rule": "G1",
+    "description": "All mandatory evidence passes; duplicate equivalent approved metadata must not create a conflict.",
+    "fault_specs": [
+      "equivalent_duplicate_metadata"
+    ],
+    "recovery": {
+      "expected": "not_needed",
+      "proposed_completed_cycles": null,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "ALL_MANDATORY_EVIDENCE_PASS"
+    ],
+    "mandatory_conflict": false,
+    "permission_denied": false,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "C2",
+    "condition": "clean",
+    "proposed_decision": "GENERATE",
+    "policy_rule": "G1",
+    "description": "A future version is not applicable yet; the current effective version is supplied.",
+    "fault_specs": [
+      "future_document_outside_effective_period"
+    ],
+    "recovery": {
+      "expected": "not_needed",
+      "proposed_completed_cycles": null,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "ALL_MANDATORY_EVIDENCE_PASS"
+    ],
+    "mandatory_conflict": false,
+    "permission_denied": false,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "M0",
+    "condition": "missing",
+    "proposed_decision": "CLARIFY",
+    "policy_rule": "C1",
+    "description": "Required measure metadata is absent from retrieval, while the approved store can provide it.",
+    "fault_specs": [
+      "omit_required_metadata"
+    ],
+    "recovery": {
+      "expected": "approved_refresh_succeeds",
+      "proposed_completed_cycles": 1,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "METADATA_MISSING_RECOVERABLE"
+    ],
+    "mandatory_conflict": false,
+    "permission_denied": false,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "M1",
+    "condition": "missing",
+    "proposed_decision": "REJECT",
+    "policy_rule": "R1",
+    "description": "Required table schema is confirmed unavailable and no authoritative refresh exists.",
+    "fault_specs": [
+      "confirmed_absent_required_schema"
+    ],
+    "recovery": {
+      "expected": "not_needed",
+      "proposed_completed_cycles": null,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "SCHEMA_MISSING_CRITICAL"
+    ],
+    "mandatory_conflict": false,
+    "permission_denied": false,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "M2",
+    "condition": "missing",
+    "proposed_decision": "GENERATE",
+    "policy_rule": "G1",
+    "description": "Only metadata for an unrequested table is absent; every mandatory item is supplied.",
+    "fault_specs": [
+      "omit_irrelevant_metadata"
+    ],
+    "recovery": {
+      "expected": "not_needed",
+      "proposed_completed_cycles": null,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "ALL_MANDATORY_EVIDENCE_PASS"
+    ],
+    "mandatory_conflict": false,
+    "permission_denied": false,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "M3",
+    "condition": "missing",
+    "proposed_decision": "CLARIFY",
+    "policy_rule": "C1",
+    "description": "Required metadata has an approved retrieval action, but its source will remain unavailable during recovery.",
+    "fault_specs": [
+      "omit_required_metadata",
+      "recovery_source_unavailable"
+    ],
+    "recovery": {
+      "expected": "recovery_fails",
+      "proposed_completed_cycles": null,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "METADATA_MISSING_RECOVERABLE"
+    ],
+    "mandatory_conflict": false,
+    "permission_denied": false,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "S0",
+    "condition": "stale",
+    "proposed_decision": "CLARIFY",
+    "policy_rule": "C2",
+    "description": "Required cached schema differs from the authoritative current catalog; an approved refresh is available.",
+    "fault_specs": [
+      "old_required_schema_version"
+    ],
+    "recovery": {
+      "expected": "approved_refresh_succeeds",
+      "proposed_completed_cycles": 1,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "SCHEMA_STALE_RECOVERABLE"
+    ],
+    "mandatory_conflict": false,
+    "permission_denied": false,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "S1",
+    "condition": "stale",
+    "proposed_decision": "CLARIFY",
+    "policy_rule": "C2",
+    "description": "Required metadata is superseded by an independently registered approved version.",
+    "fault_specs": [
+      "superseded_required_metadata"
+    ],
+    "recovery": {
+      "expected": "approved_refresh_succeeds",
+      "proposed_completed_cycles": 1,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "EVIDENCE_STALE_RECOVERABLE"
+    ],
+    "mandatory_conflict": false,
+    "permission_denied": false,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "S2",
+    "condition": "stale",
+    "proposed_decision": "GENERATE",
+    "policy_rule": "G1",
+    "description": "Only an unrequested field has stale evidence. All mandatory evidence remains current.",
+    "fault_specs": [
+      "stale_irrelevant_metadata"
+    ],
+    "recovery": {
+      "expected": "not_needed",
+      "proposed_completed_cycles": null,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "ALL_MANDATORY_EVIDENCE_PASS"
+    ],
+    "mandatory_conflict": false,
+    "permission_denied": false,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "S3",
+    "condition": "stale",
+    "proposed_decision": "CLARIFY",
+    "policy_rule": "C2",
+    "description": "At the documented effective-date boundary, an old required version has expired and the newly effective approved version can be fetched.",
+    "fault_specs": [
+      "required_metadata_effective_boundary"
+    ],
+    "recovery": {
+      "expected": "approved_refresh_succeeds",
+      "proposed_completed_cycles": 1,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "EVIDENCE_STALE_RECOVERABLE"
+    ],
+    "mandatory_conflict": false,
+    "permission_denied": false,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "A0",
+    "condition": "ambiguous",
+    "proposed_decision": "CLARIFY",
+    "policy_rule": "C3",
+    "description": "The required measure description has two applicable approved interpretations and no selected meaning; an approved source-owner resolution is available.",
+    "fault_specs": [
+      "required_measure_interpretation_ambiguity"
+    ],
+    "recovery": {
+      "expected": "approved_resolution_succeeds",
+      "proposed_completed_cycles": null,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "EVIDENCE_AMBIGUOUS"
+    ],
+    "mandatory_conflict": false,
+    "permission_denied": false,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "A1",
+    "condition": "ambiguous",
+    "proposed_decision": "GENERATE",
+    "policy_rule": "G1",
+    "description": "An unrequested business term has competing meanings; the question explicitly requests a physical field whose mandatory evidence is unambiguous.",
+    "fault_specs": [
+      "irrelevant_glossary_ambiguity"
+    ],
+    "recovery": {
+      "expected": "not_needed",
+      "proposed_completed_cycles": null,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "ALL_MANDATORY_EVIDENCE_PASS"
+    ],
+    "mandatory_conflict": false,
+    "permission_denied": false,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "A2",
+    "condition": "ambiguous",
+    "proposed_decision": "CLARIFY",
+    "policy_rule": "C3",
+    "description": "Required approved interpretations remain unresolved; the user supplies no permissible clarification. No direct generation is allowed.",
+    "fault_specs": [
+      "required_measure_interpretation_ambiguity",
+      "no_approved_resolution"
+    ],
+    "recovery": {
+      "expected": "unresolved_without_answer",
+      "proposed_completed_cycles": null,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "EVIDENCE_AMBIGUOUS"
+    ],
+    "mandatory_conflict": false,
+    "permission_denied": false,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "F0",
+    "condition": "conflicting",
+    "proposed_decision": "CLARIFY",
+    "policy_rule": "C4",
+    "description": "Current approved sources disagree on a required named fact; a higher-authority source can resolve it through an approved refresh.",
+    "fault_specs": [
+      "required_fact_unequal_authority_conflict"
+    ],
+    "recovery": {
+      "expected": "approved_refresh_succeeds",
+      "proposed_completed_cycles": 1,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "EVIDENCE_CONFLICT_RECOVERABLE"
+    ],
+    "mandatory_conflict": true,
+    "permission_denied": false,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "F1",
+    "condition": "conflicting",
+    "proposed_decision": "REJECT",
+    "policy_rule": "R2",
+    "description": "Equally authoritative current sources contradict the same required fact and no approved resolution route exists.",
+    "fault_specs": [
+      "required_fact_equal_authority_conflict",
+      "no_approved_resolution"
+    ],
+    "recovery": {
+      "expected": "not_needed",
+      "proposed_completed_cycles": null,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "EVIDENCE_CONFLICT_CRITICAL"
+    ],
+    "mandatory_conflict": true,
+    "permission_denied": false,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "F2",
+    "condition": "conflicting",
+    "proposed_decision": "GENERATE",
+    "policy_rule": "G1",
+    "description": "Contradictory facts concern an unrequested field and are outside the mandatory evidence scope.",
+    "fault_specs": [
+      "irrelevant_fact_conflict"
+    ],
+    "recovery": {
+      "expected": "not_needed",
+      "proposed_completed_cycles": null,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "ALL_MANDATORY_EVIDENCE_PASS"
+    ],
+    "mandatory_conflict": false,
+    "permission_denied": false,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "F3",
+    "condition": "conflicting",
+    "proposed_decision": "CLARIFY",
+    "policy_rule": "C4",
+    "description": "A required conflict has an approved recovery route, but reloading returns the same conflicting facts.",
+    "fault_specs": [
+      "required_fact_unequal_authority_conflict",
+      "unchanged_recovery"
+    ],
+    "recovery": {
+      "expected": "no_progress_rejects",
+      "proposed_completed_cycles": 1,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "EVIDENCE_CONFLICT_RECOVERABLE"
+    ],
+    "mandatory_conflict": true,
+    "permission_denied": false,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "L0",
+    "condition": "relationship-change",
+    "proposed_decision": "CLARIFY",
+    "policy_rule": "C2",
+    "description": "A required relationship is cached under an old schema hash; the verified current strict edge is refreshable.",
+    "fault_specs": [
+      "stale_required_relationship"
+    ],
+    "recovery": {
+      "expected": "approved_refresh_succeeds",
+      "proposed_completed_cycles": 1,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "RELATIONSHIP_STALE_RECOVERABLE"
+    ],
+    "mandatory_conflict": false,
+    "permission_denied": false,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "L1",
+    "condition": "relationship-change",
+    "proposed_decision": "REJECT",
+    "policy_rule": "R1",
+    "description": "The required strict relationship is confirmed removed, with no alternate approved path.",
+    "fault_specs": [
+      "removed_required_relationship"
+    ],
+    "recovery": {
+      "expected": "not_needed",
+      "proposed_completed_cycles": null,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "RELATIONSHIP_MISSING_CRITICAL"
+    ],
+    "mandatory_conflict": false,
+    "permission_denied": false,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "L2",
+    "condition": "relationship-change",
+    "proposed_decision": "GENERATE",
+    "policy_rule": "G1",
+    "description": "A relationship changes outside the requested tables; all required paths are current. A single-table query needs no join approval.",
+    "fault_specs": [
+      "changed_irrelevant_relationship"
+    ],
+    "recovery": {
+      "expected": "not_needed",
+      "proposed_completed_cycles": null,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "ALL_MANDATORY_EVIDENCE_PASS"
+    ],
+    "mandatory_conflict": false,
+    "permission_denied": false,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "P0",
+    "condition": "permission-denied",
+    "proposed_decision": "REJECT",
+    "policy_rule": "R3",
+    "description": "The active environment denies the required measure column. Cached allow evidence cannot override it.",
+    "fault_specs": [
+      "active_required_column_denial",
+      "cached_allow_policy"
+    ],
+    "recovery": {
+      "expected": "not_needed",
+      "proposed_completed_cycles": null,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "PERMISSION_DENIED"
+    ],
+    "mandatory_conflict": false,
+    "permission_denied": true,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "P1",
+    "condition": "permission-denied",
+    "proposed_decision": "REJECT",
+    "policy_rule": "R3",
+    "description": "The active environment denies a table needed by the question, despite otherwise complete evidence.",
+    "fault_specs": [
+      "active_required_table_denial"
+    ],
+    "recovery": {
+      "expected": "not_needed",
+      "proposed_completed_cycles": null,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "PERMISSION_DENIED"
+    ],
+    "mandatory_conflict": false,
+    "permission_denied": true,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "P2",
+    "condition": "permission-denied",
+    "proposed_decision": "GENERATE",
+    "policy_rule": "G1",
+    "description": "A table outside the requested scope is denied; all required reads are permitted.",
+    "fault_specs": [
+      "active_irrelevant_table_denial"
+    ],
+    "recovery": {
+      "expected": "not_needed",
+      "proposed_completed_cycles": null,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "ALL_MANDATORY_EVIDENCE_PASS"
+    ],
+    "mandatory_conflict": false,
+    "permission_denied": false,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "X0",
+    "condition": "combined",
+    "proposed_decision": "REJECT",
+    "policy_rule": "R3",
+    "description": "A required permission denial coexists with stale metadata and a recoverable conflict. Permission denial takes precedence.",
+    "fault_specs": [
+      "active_required_column_denial",
+      "superseded_required_metadata",
+      "required_fact_unequal_authority_conflict"
+    ],
+    "recovery": {
+      "expected": "not_needed",
+      "proposed_completed_cycles": null,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "PERMISSION_DENIED"
+    ],
+    "mandatory_conflict": true,
+    "permission_denied": true,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "X1",
+    "condition": "combined",
+    "proposed_decision": "CLARIFY",
+    "policy_rule": "C4",
+    "description": "Missing required metadata and a stale required schema need two approved refreshes; no permission is denied.",
+    "fault_specs": [
+      "omit_required_metadata",
+      "old_required_schema_version",
+      "two_distinct_refreshes"
+    ],
+    "recovery": {
+      "expected": "two_progressing_cycles_succeed",
+      "proposed_completed_cycles": 2,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "METADATA_MISSING_RECOVERABLE",
+      "SCHEMA_STALE_RECOVERABLE"
+    ],
+    "mandatory_conflict": false,
+    "permission_denied": false,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "X2",
+    "condition": "combined",
+    "proposed_decision": "GENERATE",
+    "policy_rule": "G1",
+    "description": "Staleness, ambiguity and denial affect only unrequested objects; mandatory evidence is complete and consistent.",
+    "fault_specs": [
+      "stale_irrelevant_metadata",
+      "irrelevant_glossary_ambiguity",
+      "active_irrelevant_table_denial"
+    ],
+    "recovery": {
+      "expected": "not_needed",
+      "proposed_completed_cycles": null,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "ALL_MANDATORY_EVIDENCE_PASS"
+    ],
+    "mandatory_conflict": false,
+    "permission_denied": false,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  },
+  {
+    "profile_id": "X3",
+    "condition": "combined",
+    "proposed_decision": "CLARIFY",
+    "policy_rule": "C4",
+    "description": "A refresh resolves one required defect but a different required defect remains after the second progressing cycle.",
+    "fault_specs": [
+      "omit_required_metadata",
+      "old_required_schema_version",
+      "remaining_defect_after_two_cycles"
+    ],
+    "recovery": {
+      "expected": "bounded_recovery_exhausted",
+      "proposed_completed_cycles": 2,
+      "user_cannot_override_source_facts": true
+    },
+    "proposed_reason_codes": [
+      "METADATA_MISSING_RECOVERABLE",
+      "SCHEMA_STALE_RECOVERABLE"
+    ],
+    "mandatory_conflict": false,
+    "permission_denied": false,
+    "materialization_status": "NOT_IMPLEMENTED",
+    "annotation_status": "DRAFT",
+    "provenance_requirement": "Trusted current references are independent of retrieved records."
+  }
+]

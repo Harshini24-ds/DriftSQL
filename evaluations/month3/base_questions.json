@@ -1,0 +1,1190 @@
+{
+  "annotation_status": "author-specified structured intents; independent human review pending",
+  "questions": [
+    {
+      "question_id": "Q01",
+      "question": "How many customers records are stored?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.customers"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q02",
+      "question": "How many geolocation records are stored?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.geolocation"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q03",
+      "question": "How many order items records are stored?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_items"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q04",
+      "question": "How many order payments records are stored?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_payments"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q05",
+      "question": "How many order reviews records are stored?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_reviews"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q06",
+      "question": "How many orders records are stored?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.orders"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q07",
+      "question": "How many products records are stored?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.products"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q08",
+      "question": "How many sellers records are stored?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.sellers"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q09",
+      "question": "How many product category name translation records are stored?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.product_category_name_translation"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q10",
+      "question": "How many orders have approved status?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.orders"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [],
+        "filters": [
+          {
+            "field": "olist_raw.orders.order_status",
+            "operator": "=",
+            "value": "approved"
+          }
+        ],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q11",
+      "question": "How many orders have canceled status?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.orders"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [],
+        "filters": [
+          {
+            "field": "olist_raw.orders.order_status",
+            "operator": "=",
+            "value": "canceled"
+          }
+        ],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q12",
+      "question": "How many orders have created status?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.orders"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [],
+        "filters": [
+          {
+            "field": "olist_raw.orders.order_status",
+            "operator": "=",
+            "value": "created"
+          }
+        ],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q13",
+      "question": "How many orders have delivered status?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.orders"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [],
+        "filters": [
+          {
+            "field": "olist_raw.orders.order_status",
+            "operator": "=",
+            "value": "delivered"
+          }
+        ],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q14",
+      "question": "How many orders have invoiced status?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.orders"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [],
+        "filters": [
+          {
+            "field": "olist_raw.orders.order_status",
+            "operator": "=",
+            "value": "invoiced"
+          }
+        ],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q15",
+      "question": "How many orders have processing status?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.orders"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [],
+        "filters": [
+          {
+            "field": "olist_raw.orders.order_status",
+            "operator": "=",
+            "value": "processing"
+          }
+        ],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q16",
+      "question": "How many orders have shipped status?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.orders"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [],
+        "filters": [
+          {
+            "field": "olist_raw.orders.order_status",
+            "operator": "=",
+            "value": "shipped"
+          }
+        ],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q17",
+      "question": "How many orders have unavailable status?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.orders"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [],
+        "filters": [
+          {
+            "field": "olist_raw.orders.order_status",
+            "operator": "=",
+            "value": "unavailable"
+          }
+        ],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q18",
+      "question": "How many customers records are there for each customer state?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.customers"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [
+          "olist_raw.customers.customer_state"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q19",
+      "question": "How many customers records are there for each customer city?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.customers"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [
+          "olist_raw.customers.customer_city"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q20",
+      "question": "How many orders records are there for each order status?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.orders"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [
+          "olist_raw.orders.order_status"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q21",
+      "question": "How many order payments records are there for each payment type?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_payments"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [
+          "olist_raw.order_payments.payment_type"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q22",
+      "question": "How many order reviews records are there for each review score?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_reviews"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [
+          "olist_raw.order_reviews.review_score"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q23",
+      "question": "How many products records are there for each product category name?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.products"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [
+          "olist_raw.products.product_category_name"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q24",
+      "question": "How many sellers records are there for each seller state?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.sellers"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [
+          "olist_raw.sellers.seller_state"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q25",
+      "question": "How many sellers records are there for each seller city?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.sellers"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [
+          "olist_raw.sellers.seller_city"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q26",
+      "question": "How many order payments records are there for each payment installments?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_payments"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [
+          "olist_raw.order_payments.payment_installments"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q27",
+      "question": "What is the sum of price across order items records?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_items"
+        ],
+        "measures": [
+          "olist_raw.order_items.price"
+        ],
+        "aggregation": "sum",
+        "dimensions": [],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q28",
+      "question": "What is the avg of price across order items records?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_items"
+        ],
+        "measures": [
+          "olist_raw.order_items.price"
+        ],
+        "aggregation": "avg",
+        "dimensions": [],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q29",
+      "question": "What is the sum of freight value across order items records?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_items"
+        ],
+        "measures": [
+          "olist_raw.order_items.freight_value"
+        ],
+        "aggregation": "sum",
+        "dimensions": [],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q30",
+      "question": "What is the avg of freight value across order items records?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_items"
+        ],
+        "measures": [
+          "olist_raw.order_items.freight_value"
+        ],
+        "aggregation": "avg",
+        "dimensions": [],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q31",
+      "question": "What is the sum of payment value across order payments records?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_payments"
+        ],
+        "measures": [
+          "olist_raw.order_payments.payment_value"
+        ],
+        "aggregation": "sum",
+        "dimensions": [],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q32",
+      "question": "What is the avg of payment value across order payments records?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_payments"
+        ],
+        "measures": [
+          "olist_raw.order_payments.payment_value"
+        ],
+        "aggregation": "avg",
+        "dimensions": [],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q33",
+      "question": "What is the avg of product length cm across products records?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.products"
+        ],
+        "measures": [
+          "olist_raw.products.product_length_cm"
+        ],
+        "aggregation": "avg",
+        "dimensions": [],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q34",
+      "question": "What is the avg of product weight g across products records?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.products"
+        ],
+        "measures": [
+          "olist_raw.products.product_weight_g"
+        ],
+        "aggregation": "avg",
+        "dimensions": [],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q35",
+      "question": "What is the avg of product height cm across products records?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.products"
+        ],
+        "measures": [
+          "olist_raw.products.product_height_cm"
+        ],
+        "aggregation": "avg",
+        "dimensions": [],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q36",
+      "question": "How many orders records are associated with each customers record?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.orders",
+          "olist_raw.customers"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [
+          "olist_raw.customers.customer_id"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q37",
+      "question": "Count orders records grouped by customers customer state.",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.orders",
+          "olist_raw.customers"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [
+          "olist_raw.customers.customer_state"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q38",
+      "question": "How many delivered orders are associated with each customer?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.orders",
+          "olist_raw.customers"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [
+          "olist_raw.customers.customer_id"
+        ],
+        "filters": [
+          {
+            "field": "olist_raw.orders.order_status",
+            "operator": "=",
+            "value": "delivered"
+          }
+        ],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q39",
+      "question": "How many canceled orders are associated with each customer?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.orders",
+          "olist_raw.customers"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [
+          "olist_raw.customers.customer_id"
+        ],
+        "filters": [
+          {
+            "field": "olist_raw.orders.order_status",
+            "operator": "=",
+            "value": "canceled"
+          }
+        ],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q40",
+      "question": "How many order items records are associated with each orders record?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_items",
+          "olist_raw.orders"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [
+          "olist_raw.orders.order_id"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q41",
+      "question": "Count order items records grouped by orders order status.",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_items",
+          "olist_raw.orders"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [
+          "olist_raw.orders.order_status"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q42",
+      "question": "What is the avg order items price for each orders record?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_items",
+          "olist_raw.orders"
+        ],
+        "measures": [
+          "olist_raw.order_items.price"
+        ],
+        "aggregation": "avg",
+        "dimensions": [
+          "olist_raw.orders.order_id"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q43",
+      "question": "What is the sum order items price for each orders record?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_items",
+          "olist_raw.orders"
+        ],
+        "measures": [
+          "olist_raw.order_items.price"
+        ],
+        "aggregation": "sum",
+        "dimensions": [
+          "olist_raw.orders.order_id"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q44",
+      "question": "How many order payments records are associated with each orders record?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_payments",
+          "olist_raw.orders"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [
+          "olist_raw.orders.order_id"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q45",
+      "question": "Count order payments records grouped by orders order status.",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_payments",
+          "olist_raw.orders"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [
+          "olist_raw.orders.order_status"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q46",
+      "question": "What is the avg order payments payment value for each orders record?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_payments",
+          "olist_raw.orders"
+        ],
+        "measures": [
+          "olist_raw.order_payments.payment_value"
+        ],
+        "aggregation": "avg",
+        "dimensions": [
+          "olist_raw.orders.order_id"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q47",
+      "question": "What is the sum order payments payment value for each orders record?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_payments",
+          "olist_raw.orders"
+        ],
+        "measures": [
+          "olist_raw.order_payments.payment_value"
+        ],
+        "aggregation": "sum",
+        "dimensions": [
+          "olist_raw.orders.order_id"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q48",
+      "question": "How many order reviews records are associated with each orders record?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_reviews",
+          "olist_raw.orders"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [
+          "olist_raw.orders.order_id"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q49",
+      "question": "Count order reviews records grouped by orders order status.",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_reviews",
+          "olist_raw.orders"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [
+          "olist_raw.orders.order_status"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q50",
+      "question": "How many order reviews are associated with each order having delivered status?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_reviews",
+          "olist_raw.orders"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [
+          "olist_raw.orders.order_id"
+        ],
+        "filters": [
+          {
+            "field": "olist_raw.orders.order_status",
+            "operator": "=",
+            "value": "delivered"
+          }
+        ],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q51",
+      "question": "How many order reviews are associated with each order having canceled status?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_reviews",
+          "olist_raw.orders"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [
+          "olist_raw.orders.order_id"
+        ],
+        "filters": [
+          {
+            "field": "olist_raw.orders.order_status",
+            "operator": "=",
+            "value": "canceled"
+          }
+        ],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q52",
+      "question": "How many order items records are associated with each products record?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_items",
+          "olist_raw.products"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [
+          "olist_raw.products.product_id"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q53",
+      "question": "Count order items records grouped by products product category name.",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_items",
+          "olist_raw.products"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [
+          "olist_raw.products.product_category_name"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q54",
+      "question": "What is the avg order items price for each products record?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_items",
+          "olist_raw.products"
+        ],
+        "measures": [
+          "olist_raw.order_items.price"
+        ],
+        "aggregation": "avg",
+        "dimensions": [
+          "olist_raw.products.product_id"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q55",
+      "question": "What is the sum order items price for each products record?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_items",
+          "olist_raw.products"
+        ],
+        "measures": [
+          "olist_raw.order_items.price"
+        ],
+        "aggregation": "sum",
+        "dimensions": [
+          "olist_raw.products.product_id"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q56",
+      "question": "How many order items records are associated with each sellers record?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_items",
+          "olist_raw.sellers"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [
+          "olist_raw.sellers.seller_id"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q57",
+      "question": "Count order items records grouped by sellers seller state.",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_items",
+          "olist_raw.sellers"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [
+          "olist_raw.sellers.seller_state"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q58",
+      "question": "What is the avg order items price for each sellers record?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_items",
+          "olist_raw.sellers"
+        ],
+        "measures": [
+          "olist_raw.order_items.price"
+        ],
+        "aggregation": "avg",
+        "dimensions": [
+          "olist_raw.sellers.seller_id"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q59",
+      "question": "What is the sum order items price for each sellers record?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.order_items",
+          "olist_raw.sellers"
+        ],
+        "measures": [
+          "olist_raw.order_items.price"
+        ],
+        "aggregation": "sum",
+        "dimensions": [
+          "olist_raw.sellers.seller_id"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    },
+    {
+      "question_id": "Q60",
+      "question": "How many products are associated with each English product-category translation?",
+      "structured_intent": {
+        "operation": "aggregate",
+        "entities": [
+          "olist_raw.products",
+          "olist_raw.product_category_name_translation"
+        ],
+        "measures": [
+          "count"
+        ],
+        "aggregation": "count",
+        "dimensions": [
+          "olist_raw.product_category_name_translation.product_category_name_english"
+        ],
+        "filters": [],
+        "unresolved_terms": []
+      }
+    }
+  ]
+}
