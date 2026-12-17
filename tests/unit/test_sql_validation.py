@@ -332,7 +332,7 @@ def row_parts(sql, *, projections=('olist_raw.orders.order_id','olist_raw.orders
 def test_requested_row_projection_and_filter_pass(sql):
     args=row_parts(sql);result=validate_candidate(*args)
     assert result.structural_passed and 'REQUESTED_PROJECTIONS' in result.checks_completed
-    assert args[0].prompt_version=='sql-row-generation-v1'
+    assert args[0].prompt_version=='sql-row-generation-v2'
 
 
 @pytest.mark.parametrize('projection',['order_status','order_status,order_id',

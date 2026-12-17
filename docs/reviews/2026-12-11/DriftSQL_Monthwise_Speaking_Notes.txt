@@ -1,0 +1,103 @@
+SLIDE 1: DriftSQL
+
+Good morning. DriftSQL is a system that helps users ask database questions in natural language while checking the evidence needed to answer them.
+Today I will explain the problem, show the implemented pipeline and working outputs, then describe the evaluation and integration work that remains.
+The supported Olist prototype works through Month 4. Month 5 evaluation is in progress.
+
+SLIDE 2: Why this project is needed
+
+For example, a question about revenue may refer to item price or to payment value. Choosing a column without an approved meaning can produce a misleading answer.
+An SQL statement can also look correct while relying on an old relationship or requesting data the user cannot access.
+These are intended users. The current implementation is a local Olist prototype, and enterprise deployment remains outside the verified scope.
+
+SLIDE 3: What DriftSQL does
+
+EEVA stands for Enterprise Evidence Validation Algorithm. It evaluates the evidence that the generator would use.
+The LLM generates SQL. Deterministic checks enforce evidence rules, permissions, recovery limits and the supported SQL profile.
+The research evaluation will measure how much this evidence validation helps compared with the same downstream system without EEVA.
+
+SLIDE 4: How the implemented pipeline works
+
+QIM identifies the intent and required evidence obligations, written as R(q). Retrieval then gathers the relevant evidence and applies the common access filter.
+EEVA checks that evidence. A GENERATE result provides an approved bundle to join planning and SQL generation.
+Generated SQL still has to pass structural and live database checks. The executor performs read-only execution with limits.
+CLARIFY returns to retrieval and EEVA. It never goes directly to the SQL generator.
+
+SLIDE 5: EEVA has three possible decisions
+
+GENERATE means that the evidence is approved. It does not mean the SQL has already passed or that the answer is known to be correct.
+CLARIFY can recover missing or stale evidence through approved actions. The controller allows at most two cycles and stops when there is no material progress.
+Permission denial is a hard failure. A user cannot override it through a clarification answer.
+Unsupported write requests, such as Delete orders, stop even earlier at QIM precheck and do not receive an EEVA class prediction.
+
+SLIDE 6: Month-wise progress: Months 1 to 3
+
+In Month 1, we established the database foundation using the actual Olist data and verified schema and relationships.
+In Month 2, we developed QIM to identify the query intent and required evidence. We connected retrieval and built the evidence snapshots.
+In Month 3, we implemented EEVA, conflict detection and bounded clarification. This stage decides whether the evidence is ready for generation.
+SQL generation and database results belong to Month 4. Month 3 GENERATE means permission to continue to that later stage.
+
+SLIDE 7: Month-wise plan: Months 4 to 6
+
+Month 4 completed the supported Olist pipeline. A question can produce SQL, pass structural and live checks, and return a read-only database result.
+In Month 5, the paired B5/B6 runner and first live pair work. The draft evaluation corpus has 60 questions and 300 scenarios.
+We still need reviewed gold labels and reference SQL, the controlled scenario materializer, batch runs, scoring verification and actual held-out measurements. The 300-case draft has no research metrics yet.
+Month 6 follows the frozen Olist experiments. We will run the separate Base-Lite evaluation, finish integration and regression checks, and prepare the final report and demonstration.
+These are project phases, not promises about calendar completion dates. Month 4 completion covers the documented supported scope.
+
+SLIDE 8: Completed work: evidence and decisions
+
+Months 1 to 3 established the data foundation, question analysis, evidence retrieval and the EEVA decision layer.
+The implementation uses the actual Olist schema. It does not treat unverified geolocation or category-translation lookups as strict relationships.
+Recovery can refresh an approved source or accept a permitted interpretation. It cannot invent database facts.
+The 40 and 60 percent labels follow the review outline supplied for this presentation. They are not a measured proportion of completed code.
+
+SLIDE 9: Completed work: SQL and working interface
+
+Month 4 connected approved evidence to a real local SQL model, SQL checks and read-only PostgreSQL execution.
+The Streamlit interface allows a user to submit a question, review a clarification and inspect the SQL and results.
+The current SQL profile supports bounded read-only queries and verified strict joins. Arbitrary SQL and all possible natural-language questions are not claimed.
+The current model runs locally and can take several minutes on this laptop. That affects demo planning and latency measurements.
+
+SLIDE 10: Working outputs from recorded runs
+
+The average-price result comes from an executed query in the saved B6 development pair. I am showing the exact recorded numeric value without adding an unverified currency label.
+A separate saved count query returned 99,441 orders.
+A restricted-role average-price request returned PERMISSION_DENIED at EEVA and made zero SQL model calls.
+These runs establish that the pipeline works on these examples. General execution accuracy still needs the reviewed evaluation dataset.
+
+SLIDE 11: Software verification completed
+
+The full PostgreSQL run passed 1,024 tests. A later offline run passed 1,046 tests after additional evaluation tooling was added.
+The two counts refer to different code stages and test scopes, so I do not add them together or convert them into an accuracy percentage.
+The offline run excluded three interactive database modules and one module that contained a syntax typo at that time. That typo has since been removed, but this slide preserves the recorded test scope.
+The new metric-scoring code was started after this completed run. Its verification is still pending.
+
+SLIDE 12: Month 5 evaluation is in progress
+
+B5 and B6 form the main comparison. B5 keeps the common access filter and downstream SQL controls but bypasses EEVA. B6 uses EEVA and its approved recovery.
+The first live pair used the same initial snapshot and returned the same average-price result in both modes.
+The new dataset contains 60 proposed questions and 300 scenarios across eight evidence conditions. Labels, semantic families and reference SQL still need review.
+The proposed counts of GENERATE, CLARIFY and REJECT are dataset design counts. The 300 cases have not produced research predictions or performance scores.
+
+SLIDE 13: Remaining work (60%)
+
+I need reviewed ground truth before reporting accuracy. This includes the correct evidence decision, required evidence and accepted SQL result for each applicable case.
+The batch driver must apply realistic evidence changes and retain both successful and failed outcomes.
+The metrics include class precision, recall, F1, Macro-F1, false acceptance, false rejection, conflict detection, recovery and latency.
+Execution accuracy requires reference queries and complete result comparison. A successful execution or matching preview alone is insufficient.
+
+SLIDE 14: Plan for the next phase
+
+The next step is reviewing the dataset and freezing the evaluation setup before looking at held-out predictions.
+I will finish the controlled scenario driver and scoring tools, then run the paired experiments with the same model and downstream settings.
+I will report actual failures and unavailable metrics instead of forcing the results to match earlier paper values.
+After the Olist configuration is stable, Month 6 introduces the separate Base-Lite validation and final project delivery. Results from different datasets will remain separate.
+
+SLIDE 15: Demonstration and discussion
+
+For the demonstration, I will show one successful question and explain the evidence decision, generated SQL and actual database output.
+I will then show a saved clarification or denied-permission trace, followed by Delete orders to demonstrate scope rejection.
+Local model generation may take several minutes. I can use the recorded execution artifacts shown earlier when a live generation would exceed the review time.
+If asked whether the system is rule based, explain that the project combines LLM-assisted interpretation and SQL generation with deterministic evidence and permission controls.
+If asked whether it supports every unseen question, explain the current supported scope and that a final held-out evaluation is still pending.

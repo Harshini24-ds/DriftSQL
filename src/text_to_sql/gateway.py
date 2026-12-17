@@ -9,10 +9,12 @@ from src.join_reasoning.planner import JoinPlan
 from src.query_intelligence.models import QueryIntent
 from src.text_to_sql.models import GenerationSettings, SQLCandidate, SQLModelProvider, SQLProposal
 
-PROMPT_VERSION = 'sql-generation-v3'
-REPAIR_PROMPT_VERSION = 'sql-repair-v2'
-JOIN_COUNT_PROMPT_VERSION = 'sql-join-count-generation-v1'
-JOIN_COUNT_REPAIR_PROMPT_VERSION = 'sql-join-count-repair-v1'
+PROMPT_VERSION = 'sql-generation-v4'
+REPAIR_PROMPT_VERSION = 'sql-repair-v3'
+JOIN_COUNT_PROMPT_VERSION = 'sql-join-count-generation-v2'
+JOIN_COUNT_REPAIR_PROMPT_VERSION = 'sql-join-count-repair-v2'
+ROW_PROMPT_VERSION = 'sql-row-generation-v2'
+ROW_REPAIR_PROMPT_VERSION = 'sql-row-repair-v2'
 _IDENTIFIER = re.compile(r'[A-Za-z_][A-Za-z0-9_$]*\Z')
 
 
@@ -22,6 +24,19 @@ def canonical_json(value):
 
 def _hash(value):
     return sha256(value.encode('utf-8')).hexdigest()
+
+
+def model_context(context):
+    """Present the same facts without audit-only nonces in either B5 or B6.
+
+    Full IDs remain in context_sha256, immutable candidates/bundles and traces.
+    A request ID or a different B5/EEVA bundle ID must not cue model behavior.
+    """
+    value={key:item for key,item in context.items() if key not in {'schema_ddl','bundle_id','snapshot_id'}}
+    value['intent']={key:item for key,item in context['intent'].items() if key!='request_id'}
+    if 'sql_repair' in value:
+        value['sql_repair']={key:item for key,item in value['sql_repair'].items() if key!='previous_candidate_id'}
+    return value
 
 
 def generation_context(question: str, intent: QueryIntent, bundle: GenerationEvidenceBundle, plan: JoinPlan):
@@ -171,7 +186,7 @@ def _generate_or_repair(question: str, intent: QueryIntent, bundle: GenerationEv
         'Use schema-qualified table names and fully qualified physical column names in the selected lists.\n'
         'For COUNT(*) alone selected_columns may be []; aliases and * are not physical column names.\n\n'
         '### Database Schema\n' + context['schema_ddl'] + '\n\n'
-        '### Supplied Context\n' + canonical_json({k:v for k,v in context.items() if k!='schema_ddl'}) + '\n\n'
+        '### Supplied Context\n' + canonical_json(model_context(context)) + '\n\n'
         '### JSON Output Schema\n' + canonical_json(schema) + '\n\n### Answer\n')
     if len(prompt.encode('utf-8')) > 200_000:
         raise GenerationBoundaryError('Generation context exceeds the transport bound')
@@ -195,7 +210,7 @@ def _generate_or_repair(question: str, intent: QueryIntent, bundle: GenerationEv
         sql=proposal.sql, selected_tables=tuple(proposal.selected_tables),
         selected_columns=tuple(proposal.selected_columns), assumptions=tuple(proposal.assumptions),
         model=completion.model, model_revision=completion.model_revision,
-        prompt_version=('sql-row-repair-v1' if previous is not None else 'sql-row-generation-v1') if row_query
+        prompt_version=(ROW_REPAIR_PROMPT_VERSION if previous is not None else ROW_PROMPT_VERSION) if row_query
             else (JOIN_COUNT_REPAIR_PROMPT_VERSION if previous is not None else JOIN_COUNT_PROMPT_VERSION) if joined_count
             else (REPAIR_PROMPT_VERSION if previous is not None else PROMPT_VERSION),
         prompt_sha256=_hash(prompt), context_sha256=_hash(canonical_json(context)),

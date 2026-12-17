@@ -173,7 +173,7 @@ def test_table_only_record_counts_supply_no_guessed_columns(question):
     provider = Provider(dict(sql=f'SELECT COUNT(*) FROM {table}', selected_tables=[table], selected_columns=[], assumptions=[]))
     candidate = generate_sql(question, analysis.intent, bundle, plan, provider=provider, settings=SETTINGS)
     assert provider.calls[0][1]['properties']['selected_columns']['maxItems'] == 0
-    assert candidate.prompt_version == 'sql-generation-v3'
+    assert candidate.prompt_version == 'sql-generation-v4'
     assert validate_candidate(candidate, analysis.intent, bundle, plan).structural_passed
 
 
@@ -202,7 +202,7 @@ def test_count_repair_gets_explicit_record_semantics_and_the_same_empty_column_l
         provider=provider, settings=SETTINGS)
     assert '"required_expression":"COUNT(*)"' in provider.calls[0][0]
     assert 'COLUMN_NOT_FOUND' in provider.calls[0][0]
-    assert repaired.bundle_id == candidate.bundle_id and repaired.prompt_version == 'sql-repair-v2'
+    assert repaired.bundle_id == candidate.bundle_id and repaired.prompt_version == 'sql-repair-v3'
     assert validate_candidate(repaired, analysis.intent, bundle, plan).structural_passed
 
 
@@ -237,7 +237,7 @@ def test_joined_count_hint_uses_supplied_keys_without_inventing_an_order_id():
         'JOIN olist_raw.customers c ON o.customer_id=c.customer_id GROUP BY c.customer_id',
         selected_tables=[], selected_columns=[], assumptions=[]))
     candidate = generate_sql('question', analysis.intent, bundle, plan, provider=provider, settings=SETTINGS)
-    assert candidate.prompt_version == 'sql-join-count-generation-v1'
+    assert candidate.prompt_version == 'sql-join-count-generation-v2'
     from src.sql_validation import validate_candidate
     assert validate_candidate(candidate, analysis.intent, bundle, plan).structural_passed
 

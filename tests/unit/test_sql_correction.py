@@ -40,7 +40,7 @@ def test_one_sql_repair_revalidates_same_bundle_plan_and_model():
     assert len(result.attempts)==len(provider.calls)==1
     assert result.candidate.bundle_id==result.validation.bundle_id
     assert result.candidate.join_plan_id==result.validation.join_plan_id
-    assert result.candidate.prompt_version=='sql-repair-v2'
+    assert result.candidate.prompt_version=='sql-repair-v3'
     prompt,settings=provider.calls[0]
     assert 'AGGREGATION_MISMATCH' in prompt and SUM in prompt and settings==SETTINGS
 
